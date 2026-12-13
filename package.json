@@ -1,0 +1,19 @@
+{
+  "name": "campus-study-group-matcher",
+  "version": "0.2.0",
+  "description": "Campus Study Group and Resource Matcher - Sprint 2 (CPAN 359, Group 3)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning src/server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1"
+  }
+}

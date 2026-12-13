@@ -1,0 +1,70 @@
+<%- include('partials/header', { title: 'My Profile' }) %>
+<h1>My Profile</h1>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+
+<div class="grid two">
+  <section class="card">
+    <h2>My Courses</h2>
+    <% if (courses.length === 0) { %>
+      <p class="muted">No courses yet. Add the courses you're taking this term.</p>
+    <% } else { %>
+      <ul class="list">
+        <% courses.forEach(c => { %>
+          <li>
+            <span><strong><%= c.course_code %></strong> – <%= c.course_name %></span>
+            <form action="/profile/courses/<%= c.id %>/delete" method="POST" class="inline">
+              <button type="submit" class="small danger" aria-label="Remove <%= c.course_code %>">Remove</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+    <form action="/profile/courses" method="POST" class="row">
+      <div>
+        <label for="courseCode">Course code</label>
+        <input id="courseCode" name="courseCode" placeholder="CPAN 359" required>
+      </div>
+      <div>
+        <label for="courseName">Course name</label>
+        <input id="courseName" name="courseName" placeholder="Software Development Methodologies" required>
+      </div>
+      <button type="submit">Add course</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Weekly Availability</h2>
+    <% if (slots.length === 0) { %>
+      <p class="muted">No availability set. Add the times you're free to study.</p>
+    <% } else { %>
+      <ul class="list">
+        <% slots.forEach(s => { %>
+          <li>
+            <span><strong><%= s.day %></strong> <%= s.start_time %> – <%= s.end_time %></span>
+            <form action="/profile/availability/<%= s.id %>/delete" method="POST" class="inline">
+              <button type="submit" class="small danger" aria-label="Remove <%= s.day %> slot">Remove</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+    <form action="/profile/availability" method="POST" class="row">
+      <div>
+        <label for="day">Day</label>
+        <select id="day" name="day" required>
+          <% days.forEach(d => { %><option value="<%= d %>"><%= d %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label for="startTime">From</label>
+        <input id="startTime" name="startTime" type="time" required>
+      </div>
+      <div>
+        <label for="endTime">To</label>
+        <input id="endTime" name="endTime" type="time" required>
+      </div>
+      <button type="submit">Add time</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

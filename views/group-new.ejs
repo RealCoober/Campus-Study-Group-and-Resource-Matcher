@@ -1,0 +1,52 @@
+<%- include('partials/header', { title: 'Create Study Group' }) %>
+<section class="card narrow">
+  <h1>Create a Study Group</h1>
+  <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+  <form action="/groups" method="POST">
+    <label for="name">Group name</label>
+    <input id="name" name="name" value="<%= values.name || '' %>" placeholder="CPAN 359 Exam Prep" required>
+
+    <% if (courses.length) { %>
+      <label for="pickCourse">Pick from my courses (optional)</label>
+      <select id="pickCourse">
+        <option value="">-- choose --</option>
+        <% courses.forEach(c => { %><option data-code="<%= c.course_code %>" data-name="<%= c.course_name %>"><%= c.course_code %> – <%= c.course_name %></option><% }) %>
+      </select>
+    <% } %>
+
+    <label for="courseCode">Course code</label>
+    <input id="courseCode" name="courseCode" value="<%= values.courseCode || '' %>" required>
+
+    <label for="courseName">Course name</label>
+    <input id="courseName" name="courseName" value="<%= values.courseName || '' %>" required>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3"><%= values.description || '' %></textarea>
+
+    <div class="row">
+      <div>
+        <label for="meetingDay">Meeting day</label>
+        <select id="meetingDay" name="meetingDay">
+          <option value="">-- optional --</option>
+          <% days.forEach(d => { %><option value="<%= d %>" <%= values.meetingDay === d ? 'selected' : '' %>><%= d %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label for="meetingTime">Meeting time</label>
+        <input id="meetingTime" name="meetingTime" type="time" value="<%= values.meetingTime || '' %>">
+      </div>
+    </div>
+
+    <button type="submit">Create group</button>
+  </form>
+</section>
+<script>
+  // Copy the chosen profile course into the course code and name fields
+  document.getElementById('pickCourse')?.addEventListener('change', (e) => {
+    const opt = e.target.selectedOptions[0];
+    if (!opt.dataset.code) return;
+    document.getElementById('courseCode').value = opt.dataset.code;
+    document.getElementById('courseName').value = opt.dataset.name;
+  });
+</script>
+<%- include('partials/footer') %>

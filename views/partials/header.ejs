@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>Campus Study Group Matcher</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">Campus Study Group Matcher</a>
+    <nav>
+      <% if (currentUser) { %>
+        <a href="/home">Home</a>
+        <a href="/profile">My Profile</a>
+        <a href="/groups">Study Groups</a>
+        <form action="/logout" method="POST" class="inline">
+          <button type="submit" class="link-btn">Log out (<%= currentUser.full_name %>)</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Log in</a>
+        <a href="/register">Sign up</a>
+      <% } %>
+    </nav>
+  </header>
+  <main class="container">
+    <% if (flash) { %><div class="alert success" role="status"><%= flash %></div><% } %>

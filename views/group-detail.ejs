@@ -1,0 +1,21 @@
+<%- include('partials/header', { title: group.name }) %>
+<p><a href="/groups">← Back to study groups</a></p>
+<section class="card">
+  <span class="tag"><%= group.course_code %></span>
+  <h1><%= group.name %></h1>
+  <p class="muted"><%= group.course_name %> · Owner: <%= group.owner_name %></p>
+  <% if (group.description) { %><p><%= group.description %></p><% } %>
+  <% if (group.meeting_day) { %><p><strong>Meets:</strong> <%= group.meeting_day %><%= group.meeting_time ? ' at ' + group.meeting_time : '' %></p><% } %>
+
+  <% if (group.is_member) { %>
+    <span class="badge"><%= group.owner_id === currentUser.id ? 'You own this group' : 'You are a member' %></span>
+  <% } else { %>
+    <form action="/groups/<%= group.id %>/join" method="POST"><button type="submit">Join this group</button></form>
+  <% } %>
+
+  <h2>Members (<%= members.length %>)</h2>
+  <ul class="list">
+    <% members.forEach(m => { %><li><span><%= m.full_name %></span><span class="muted">joined <%= m.joined_at.slice(0, 10) %></span></li><% }) %>
+  </ul>
+</section>
+<%- include('partials/footer') %>

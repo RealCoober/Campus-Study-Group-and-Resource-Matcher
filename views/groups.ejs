@@ -1,0 +1,35 @@
+<%- include('partials/header', { title: 'Study Groups' }) %>
+<div class="page-head">
+  <h1>Study Groups</h1>
+  <a class="btn" href="/groups/new">+ Create group</a>
+</div>
+
+<form action="/groups" method="GET" class="search" role="search">
+  <label for="q" class="sr-only">Search by course code or name</label>
+  <input id="q" name="q" value="<%= q %>" placeholder="Search by course code or name, e.g. CPAN 359">
+  <button type="submit">Search</button>
+  <% if (q) { %><a href="/groups" class="btn secondary">Clear</a><% } %>
+</form>
+
+<% if (groups.length === 0) { %>
+  <p class="alert info"><%= q ? `No study groups found for "${q}".` : 'No study groups yet. Be the first to create one!' %></p>
+<% } else { %>
+  <% if (q) { %><p class="muted"><%= groups.length %> result(s) for "<%= q %>"</p><% } %>
+  <div class="grid">
+    <% groups.forEach(g => { %>
+      <article class="card group">
+        <span class="tag"><%= g.course_code %></span>
+        <h2><a href="/groups/<%= g.id %>"><%= g.name %></a></h2>
+        <p class="muted"><%= g.course_name %></p>
+        <% if (g.meeting_day) { %><p>Meets <%= g.meeting_day %><%= g.meeting_time ? ' at ' + g.meeting_time : '' %></p><% } %>
+        <p class="muted"><%= g.member_count %> member(s) · Owner: <%= g.owner_name %></p>
+        <% if (g.is_member) { %>
+          <span class="badge">Joined</span>
+        <% } else { %>
+          <form action="/groups/<%= g.id %>/join" method="POST"><button type="submit">Join group</button></form>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/footer') %>
