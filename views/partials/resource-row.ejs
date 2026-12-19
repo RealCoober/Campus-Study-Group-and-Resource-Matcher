@@ -1,0 +1,20 @@
+<li class="resource">
+  <div>
+    <strong><%= r.title %></strong> <span class="tag"><%= r.course_code %></span>
+    <% if (r.group_name) { %><span class="muted">· <%= r.group_name %></span><% } %>
+    <div class="muted small-text">
+      <%= r.original_name %> · <%= r.size_bytes < 1048576 ? Math.max(1, Math.round(r.size_bytes / 1024)) + ' KB' : (r.size_bytes / 1048576).toFixed(1) + ' MB' %>
+      · by <%= r.uploader_name %> · <%= r.created_at.slice(0, 10) %>
+    </div>
+    <% if (r.description) { %><div class="small-text"><%= r.description %></div><% } %>
+  </div>
+  <div class="row-actions">
+    <a class="btn small" href="/resources/<%= r.id %>/download">Download</a>
+    <% if (currentUser && (r.uploader_id === currentUser.id || currentUser.role === 'admin')) { %>
+      <form action="/resources/<%= r.id %>/delete" method="POST" class="inline">
+        <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '/resources' %>">
+        <button type="submit" class="small danger" aria-label="Remove <%= r.title %>">Remove</button>
+      </form>
+    <% } %>
+  </div>
+</li>

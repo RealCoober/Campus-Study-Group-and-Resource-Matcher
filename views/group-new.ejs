@@ -1,8 +1,8 @@
-<%- include('partials/header', { title: 'Create Study Group' }) %>
+<%- include('partials/header', { title: editing ? 'Edit Study Group' : 'Create Study Group' }) %>
 <section class="card narrow">
-  <h1>Create a Study Group</h1>
+  <h1><%= editing ? 'Edit Study Group' : 'Create a Study Group' %></h1>
   <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
-  <form action="/groups" method="POST">
+  <form action="<%= editing ? '/groups/' + editing.id + '/edit' : '/groups' %>" method="POST">
     <label for="name">Group name</label>
     <input id="name" name="name" value="<%= values.name || '' %>" placeholder="CPAN 359 Exam Prep" required>
 
@@ -37,7 +37,8 @@
       </div>
     </div>
 
-    <button type="submit">Create group</button>
+    <button type="submit"><%= editing ? 'Save changes' : 'Create group' %></button>
+    <% if (editing) { %><a class="btn secondary" href="/groups/<%= editing.id %>">Cancel</a><% } %>
   </form>
 </section>
 <script>

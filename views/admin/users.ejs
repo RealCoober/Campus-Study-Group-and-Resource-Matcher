@@ -1,0 +1,39 @@
+<%- include('../partials/header', { title: 'Manage Users' }) %>
+<p><a href="/admin">← Admin home</a></p>
+<h1>Manage Users</h1>
+<form action="/admin/users" method="GET" class="search" role="search">
+  <label for="q" class="sr-only">Search by name or email</label>
+  <input id="q" name="q" value="<%= q %>" placeholder="Search by name or email">
+  <button type="submit">Search</button>
+  <% if (q) { %><a href="/admin/users" class="btn secondary">Clear</a><% } %>
+</form>
+<% if (users.length === 0) { %>
+  <p class="alert info">No users match "<%= q %>".</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Groups</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td><%= u.full_name %></td>
+            <td><%= u.email %></td>
+            <td><%= u.role %></td>
+            <td><%= u.group_count %></td>
+            <td><%= u.created_at.slice(0, 10) %></td>
+            <td><span class="status <%= u.status %>"><%= u.status === 'active' ? 'Active' : 'Deactivated' %></span></td>
+            <td>
+              <% if (u.id !== currentUser.id) { %>
+                <form action="/admin/users/<%= u.id %>/status" method="POST" class="inline">
+                  <input type="hidden" name="q" value="<%= q %>">
+                  <button type="submit" class="small <%= u.status === 'active' ? 'danger' : '' %>"><%= u.status === 'active' ? 'Deactivate' : 'Reactivate' %></button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

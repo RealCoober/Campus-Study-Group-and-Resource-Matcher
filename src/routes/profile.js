@@ -1,19 +1,23 @@
 const express = require('express');
 const db = require('../db');
 const requireLogin = require('../middleware/requireLogin');
+const { toTags } = require('../matching');
 
 const router = express.Router();
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const STUDY_MODES = ['either', 'online', 'in-person'];
+const GROUP_SIZES = ['any', 'small', 'large'];
 
 router.use(requireLogin);
 
-// Show the profile page with the student's courses and availability
+// Show the profile page with courses, availability, interests and preferences
 router.get('/', (req, res) => {
   const userId = req.session.userId;
   const courses = db.prepare('SELECT * FROM user_courses WHERE user_id = ? ORDER BY course_code').all(userId);
   const slots = db.prepare('SELECT * FROM availability WHERE user_id = ?').all(userId)
     .sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start_time.localeCompare(b.start_time));
-  res.render('profile', { courses, slots, days: DAYS, error: req.query.error || null });
+  const prefs = db.prepare('SELECT interests, study_mode, group_size FROM users WHERE id = ?').get(userId);
+  res.render('profile', { courses, slots, prefs, days: DAYS, error: req.query.error || null });
 });
 
 // US3a: add a course to the student's profile
@@ -56,6 +60,16 @@ router.post('/availability', (req, res) => {
 router.post('/availability/:id/delete', (req, res) => {
   db.prepare('DELETE FROM availability WHERE id = ? AND user_id = ?').run(req.params.id, req.session.userId);
   req.session.flash = 'Availability removed.';
+  res.redirect('/profile');
+});
+
+// US3c: save academic interests and study preferences
+router.post('/preferences', (req, res) => {
+  const interests = toTags(req.body.interests).slice(0, 10).join(', ');
+  const studyMode = STUDY_MODES.includes(req.body.studyMode) ? req.body.studyMode : 'either';
+  const groupSize = GROUP_SIZES.includes(req.body.groupSize) ? req.body.groupSize : 'any';
+  db.prepare('UPDATE users SET interests = ?, study_mode = ?, group_size = ? WHERE id = ?').run(interests, studyMode, groupSize, req.session.userId);
+  req.session.flash = 'Interests and study preferences saved.';
   res.redirect('/profile');
 });
 

@@ -1,0 +1,18 @@
+<article class="card group">
+  <span class="tag"><%= g.course_code %></span>
+  <h3><a href="/groups/<%= g.id %>"><%= g.name %></a></h3>
+  <p class="muted"><%= g.course_name %></p>
+  <% if (g.meeting_day) { %><p>Meets <%= g.meeting_day %><%= g.meeting_time ? ' at ' + g.meeting_time : '' %></p><% } %>
+  <p class="muted"><%= g.member_count %> member(s)<%= g.owner_name ? ' · Owner: ' + g.owner_name : '' %></p>
+  <% if (g.reasons) { %>
+    <ul class="reasons"><% g.reasons.forEach(r => { %><li><%= r %></li><% }) %></ul>
+  <% } %>
+  <% if (g.is_member) { %>
+    <span class="badge">Joined</span>
+  <% } else { %>
+    <form action="/groups/<%= g.id %>/join" method="POST">
+      <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>">
+      <button type="submit">Join group</button>
+    </form>
+  <% } %>
+</article>

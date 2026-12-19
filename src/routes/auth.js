@@ -1,12 +1,14 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
-const requireLogin = require('../middleware/requireLogin');
 
 const router = express.Router();
 
-// Landing page: send logged-in students home, everyone else to login
-router.get('/', (req, res) => res.redirect(req.session.userId ? '/home' : '/login'));
+// Landing page: send logged-in students to the dashboard, everyone else to login
+router.get('/', (req, res) => res.redirect(req.session.userId ? '/dashboard' : '/login'));
+
+// Old Sprint 2 home page now points to the dashboard
+router.get('/home', (req, res) => res.redirect('/dashboard'));
 
 // US1: show the registration form
 router.get('/register', (req, res) => res.render('register', { error: null, values: {} }));
@@ -40,7 +42,7 @@ router.post('/register', (req, res) => {
 // US2: show the login form
 router.get('/login', (req, res) => res.render('login', { error: null, email: '' }));
 
-// US2: check email and password, then start a session
+// US2, US10b: check email and password, block deactivated accounts, then start a session
 router.post('/login', (req, res) => {
   const email = (req.body.email || '').trim().toLowerCase();
   const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
@@ -48,24 +50,18 @@ router.post('/login', (req, res) => {
   if (!user || !bcrypt.compareSync(req.body.password || '', user.password_hash)) {
     return res.status(401).render('login', { error: 'Invalid email or password.', email });
   }
+  if (user.status !== 'active') {
+    return res.status(403).render('login', { error: 'This account has been deactivated. Contact an administrator.', email });
+  }
   req.session.regenerate(() => {
     req.session.userId = user.id;
-    res.redirect('/home');
+    res.redirect(user.role === 'admin' ? '/admin' : '/dashboard');
   });
 });
 
-// US2: log out and end the session
+// US13: log out and end the session
 router.post('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
-});
-
-// Simple landing page after login (full dashboard is US11, Sprint 3)
-router.get('/home', requireLogin, (req, res) => {
-  const userId = req.session.userId;
-  const courseCount = db.prepare('SELECT COUNT(*) AS n FROM user_courses WHERE user_id = ?').get(userId).n;
-  const slotCount = db.prepare('SELECT COUNT(*) AS n FROM availability WHERE user_id = ?').get(userId).n;
-  const groupCount = db.prepare('SELECT COUNT(*) AS n FROM group_members WHERE user_id = ?').get(userId).n;
-  res.render('home', { courseCount, slotCount, groupCount });
 });
 
 module.exports = router;

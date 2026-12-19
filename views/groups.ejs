@@ -5,31 +5,27 @@
 </div>
 
 <form action="/groups" method="GET" class="search" role="search">
-  <label for="q" class="sr-only">Search by course code or name</label>
-  <input id="q" name="q" value="<%= q %>" placeholder="Search by course code or name, e.g. CPAN 359">
+  <div class="grow">
+    <label for="q">Search</label>
+    <input id="q" name="q" value="<%= q %>" placeholder="Course code, course name or group name">
+  </div>
+  <div>
+    <label for="course">Course</label>
+    <select id="course" name="course">
+      <option value="">All courses</option>
+      <% courseOptions.forEach(c => { %><option value="<%= c %>" <%= course === c ? 'selected' : '' %>><%= c %></option><% }) %>
+    </select>
+  </div>
   <button type="submit">Search</button>
-  <% if (q) { %><a href="/groups" class="btn secondary">Clear</a><% } %>
+  <% if (q || course) { %><a href="/groups" class="btn secondary">Clear</a><% } %>
 </form>
 
 <% if (groups.length === 0) { %>
-  <p class="alert info"><%= q ? `No study groups found for "${q}".` : 'No study groups yet. Be the first to create one!' %></p>
+  <p class="alert info"><%= q || course ? 'No study groups match your search.' : 'No study groups yet. Be the first to create one!' %></p>
 <% } else { %>
-  <% if (q) { %><p class="muted"><%= groups.length %> result(s) for "<%= q %>"</p><% } %>
+  <% if (q || course) { %><p class="muted"><%= groups.length %> result(s)</p><% } %>
   <div class="grid">
-    <% groups.forEach(g => { %>
-      <article class="card group">
-        <span class="tag"><%= g.course_code %></span>
-        <h2><a href="/groups/<%= g.id %>"><%= g.name %></a></h2>
-        <p class="muted"><%= g.course_name %></p>
-        <% if (g.meeting_day) { %><p>Meets <%= g.meeting_day %><%= g.meeting_time ? ' at ' + g.meeting_time : '' %></p><% } %>
-        <p class="muted"><%= g.member_count %> member(s) · Owner: <%= g.owner_name %></p>
-        <% if (g.is_member) { %>
-          <span class="badge">Joined</span>
-        <% } else { %>
-          <form action="/groups/<%= g.id %>/join" method="POST"><button type="submit">Join group</button></form>
-        <% } %>
-      </article>
-    <% }) %>
+    <% groups.forEach(g => { %><%- include('partials/group-card', { g }) %><% }) %>
   </div>
 <% } %>
 <%- include('partials/footer') %>

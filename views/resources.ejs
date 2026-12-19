@@ -1,0 +1,34 @@
+<%- include('partials/header', { title: 'Resources' }) %>
+<div class="page-head">
+  <h1>Study Resources</h1>
+  <a class="btn" href="/resources/new">+ Upload resource</a>
+</div>
+
+<form action="/resources" method="GET" class="search" role="search">
+  <div class="grow">
+    <label for="q">Keyword</label>
+    <input id="q" name="q" value="<%= q %>" placeholder="Title, description, course or file name">
+  </div>
+  <div>
+    <label for="course">Course</label>
+    <select id="course" name="course">
+      <option value="">All courses</option>
+      <% courseOptions.forEach(c => { %><option value="<%= c %>" <%= course === c ? 'selected' : '' %>><%= c %></option><% }) %>
+    </select>
+  </div>
+  <button type="submit">Search</button>
+  <% if (q || course) { %><a href="/resources" class="btn secondary">Clear</a><% } %>
+</form>
+
+<% if (resources.length === 0) { %>
+  <p class="alert info"><%= q || course ? 'No resources match your search.' : 'No resources shared yet. Upload the first one!' %></p>
+<% } else { %>
+  <% if (q || course) { %><p class="muted"><%= resources.length %> result(s)</p><% } %>
+  <section class="card">
+    <ul class="list">
+      <% const back = '/resources' + (q || course ? '?q=' + encodeURIComponent(q) + '&course=' + encodeURIComponent(course) : ''); %>
+      <% resources.forEach(r => { %><%- include('partials/resource-row', { r, next: back }) %><% }) %>
+    </ul>
+  </section>
+<% } %>
+<%- include('partials/footer') %>

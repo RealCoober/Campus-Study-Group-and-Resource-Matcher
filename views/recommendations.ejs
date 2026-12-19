@@ -1,0 +1,39 @@
+<%- include('partials/header', { title: 'Matches' }) %>
+<h1>Your Matches</h1>
+<p class="muted">Ranked by shared courses, free time in common, interests and study preferences. Each match shows why it was suggested.</p>
+
+<% if (courseCount === 0) { %>
+  <div class="alert info">Add at least one course to your <a href="/profile">profile</a> to get recommendations.</div>
+<% } %>
+
+<h2>Recommended Study Groups</h2>
+<% if (groupRecs.length === 0) { %>
+  <p class="muted">No groups to recommend right now. You may already be in every group for your courses. <a href="/groups/new">Start a new group</a>.</p>
+<% } else { %>
+  <div class="grid">
+    <% groupRecs.forEach((g, i) => { %>
+      <div class="ranked">
+        <span class="rank">#<%= i + 1 %></span>
+        <%- include('partials/group-card', { g, next: '/recommendations' }) %>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<h2>Recommended Classmates</h2>
+<% if (classmateRecs.length === 0) { %>
+  <p class="muted">No classmates share your courses yet.</p>
+<% } else { %>
+  <div class="grid">
+    <% classmateRecs.forEach((c, i) => { %>
+      <article class="card">
+        <span class="rank inline-rank">#<%= i + 1 %></span>
+        <h3><%= c.full_name %></h3>
+        <p><% c.sharedCourses.forEach(sc => { %><span class="tag"><%= sc.course_code %></span> <% }) %></p>
+        <ul class="reasons"><% c.reasons.forEach(r => { %><li><%= r %></li><% }) %></ul>
+        <p class="muted small-text">Match score: <%= c.score %></p>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

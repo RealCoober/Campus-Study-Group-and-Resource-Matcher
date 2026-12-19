@@ -53,3 +53,38 @@ button.danger { background: var(--danger); }
 .alert.error { background: var(--error-bg); color: var(--danger); }
 .alert.info { background: var(--info-bg); }
 .footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 16px; }
+
+/* Sprint 3: navigation extras */
+.skip-link { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--primary); padding: 8px 12px; border-radius: 6px; z-index: 10; }
+.skip-link:focus { left: 8px; }
+.topbar nav { display: flex; align-items: center; flex-wrap: wrap; row-gap: 6px; }
+.topbar .pill { background: #fff; color: var(--primary); padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; }
+
+/* Sprint 3: sections, matches and resources */
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 28px; }
+.card .section-head { margin-top: 0; }
+.spaced { margin-top: 16px; }
+.grow { flex: 1; }
+.search > div label { margin-top: 0; }
+.reasons { margin: 8px 0; padding-left: 18px; color: #1e6b34; font-size: 0.9rem; }
+.ranked { position: relative; }
+.rank { position: absolute; top: -10px; right: -6px; background: var(--primary); color: #fff; font-weight: 700; border-radius: 999px; padding: 2px 10px; font-size: 0.85rem; }
+.inline-rank { position: static; float: right; }
+.group h3, .card h3 { margin: 8px 0 4px; font-size: 1.1rem; }
+.small-text { font-size: 0.85rem; }
+.row-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.list li.resource { align-items: flex-start; gap: 12px; }
+.btn.small { margin: 0; padding: 4px 10px; font-size: 0.85rem; }
+button.secondary-btn { background: #e3e8f2; color: var(--text); }
+button.secondary-btn:hover { background: #d3dae8; }
+.invite-form { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.invite-form select { flex: 1; padding: 5px 8px; }
+
+/* Sprint 3: admin table */
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+th { background: #eef2f9; }
+.status { font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+.status.active { background: var(--success-bg); color: #1e6b34; }
+.status.inactive { background: var(--error-bg); color: var(--danger); }

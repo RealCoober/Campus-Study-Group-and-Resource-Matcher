@@ -1,21 +1,75 @@
 <%- include('partials/header', { title: group.name }) %>
 <p><a href="/groups">← Back to study groups</a></p>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+
 <section class="card">
-  <span class="tag"><%= group.course_code %></span>
-  <h1><%= group.name %></h1>
+  <div class="page-head">
+    <div>
+      <span class="tag"><%= group.course_code %></span>
+      <h1><%= group.name %></h1>
+    </div>
+    <% if (isOwner) { %>
+      <div class="row-actions">
+        <a class="btn secondary" href="/groups/<%= group.id %>/edit">Edit</a>
+        <form action="/groups/<%= group.id %>/delete" method="POST" class="inline" onsubmit="return confirm('Delete this group for everyone?')">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
   <p class="muted"><%= group.course_name %> · Owner: <%= group.owner_name %></p>
   <% if (group.description) { %><p><%= group.description %></p><% } %>
   <% if (group.meeting_day) { %><p><strong>Meets:</strong> <%= group.meeting_day %><%= group.meeting_time ? ' at ' + group.meeting_time : '' %></p><% } %>
 
-  <% if (group.is_member) { %>
-    <span class="badge"><%= group.owner_id === currentUser.id ? 'You own this group' : 'You are a member' %></span>
+  <% if (isOwner) { %>
+    <span class="badge">You own this group</span>
+  <% } else if (group.is_member) { %>
+    <span class="badge">You are a member</span>
+    <form action="/groups/<%= group.id %>/leave" method="POST" class="inline">
+      <button type="submit" class="small secondary-btn">Leave group</button>
+    </form>
   <% } else { %>
     <form action="/groups/<%= group.id %>/join" method="POST"><button type="submit">Join this group</button></form>
   <% } %>
-
-  <h2>Members (<%= members.length %>)</h2>
-  <ul class="list">
-    <% members.forEach(m => { %><li><span><%= m.full_name %></span><span class="muted">joined <%= m.joined_at.slice(0, 10) %></span></li><% }) %>
-  </ul>
 </section>
+
+<div class="grid two spaced">
+  <section class="card">
+    <h2>Members (<%= members.length %>)</h2>
+    <ul class="list">
+      <% members.forEach(m => { %><li><span><%= m.full_name %><%= m.id === group.owner_id ? ' (owner)' : '' %></span><span class="muted">joined <%= m.joined_at.slice(0, 10) %></span></li><% }) %>
+    </ul>
+
+    <% if (isOwner) { %>
+      <h3>Invite a classmate</h3>
+      <form action="/groups/<%= group.id %>/invite" method="POST" class="row">
+        <div>
+          <label for="email">Classmate's email</label>
+          <input id="email" name="email" type="email" placeholder="classmate@school.ca" required>
+        </div>
+        <button type="submit">Send invite</button>
+      </form>
+      <p class="muted small-text">Or find people on the <a href="/classmates">Classmates</a> page.</p>
+      <% if (invites.length) { %>
+        <ul class="list">
+          <% invites.forEach(i => { %><li><span><%= i.full_name %></span><span class="muted"><%= i.status %></span></li><% }) %>
+        </ul>
+      <% } %>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Group Resources</h2>
+      <% if (group.is_member) { %><a href="/resources/new?group=<%= group.id %>">+ Upload</a><% } %>
+    </div>
+    <% if (resources.length === 0) { %>
+      <p class="muted">No files shared in this group yet.</p>
+    <% } else { %>
+      <ul class="list">
+        <% resources.forEach(r => { %><%- include('partials/resource-row', { r, next: '/groups/' + group.id }) %><% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
 <%- include('partials/footer') %>

@@ -1,0 +1,85 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+<h1>Welcome, <%= currentUser.full_name %></h1>
+
+<% if (courseCount === 0 || slotCount === 0) { %>
+  <div class="alert info">
+    Finish your profile to get better matches:
+    <%= courseCount === 0 ? 'add your courses' : '' %><%= courseCount === 0 && slotCount === 0 ? ' and ' : '' %><%= slotCount === 0 ? 'set your weekly availability' : '' %>.
+    <a href="/profile">Go to my profile</a>
+  </div>
+<% } %>
+
+<% if (invites.length) { %>
+  <section class="card" id="invites">
+    <h2>Invitations</h2>
+    <ul class="list">
+      <% invites.forEach(i => { %>
+        <li>
+          <span><strong><%= i.inviter_name %></strong> invited you to <strong><%= i.group_name %></strong> <span class="tag"><%= i.course_code %></span></span>
+          <span class="row-actions">
+            <form action="/invitations/<%= i.id %>/accept" method="POST" class="inline"><button type="submit" class="small">Accept</button></form>
+            <form action="/invitations/<%= i.id %>/decline" method="POST" class="inline"><button type="submit" class="small secondary-btn">Decline</button></form>
+          </span>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+<% } %>
+
+<div class="grid two">
+  <section class="card">
+    <div class="section-head"><h2>My Study Groups</h2><a href="/groups/new">+ New</a></div>
+    <% if (myGroups.length === 0) { %>
+      <p class="muted">You haven't joined any groups yet. <a href="/recommendations">See your matches</a>.</p>
+    <% } else { %>
+      <ul class="list">
+        <% myGroups.forEach(g => { %>
+          <li>
+            <span><a href="/groups/<%= g.id %>"><%= g.name %></a> <span class="tag"><%= g.course_code %></span></span>
+            <span class="muted"><%= g.owner_id === currentUser.id ? 'Owner · ' : '' %><%= g.member_count %> member(s)</span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Recent Resources</h2><a href="/resources/new">+ Upload</a></div>
+    <% if (recentResources.length === 0) { %>
+      <p class="muted">No resources for your courses or groups yet.</p>
+    <% } else { %>
+      <ul class="list">
+        <% recentResources.forEach(r => { %>
+          <li>
+            <span><strong><%= r.title %></strong> <span class="tag"><%= r.course_code %></span></span>
+            <a href="/resources/<%= r.id %>/download">Download</a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+
+<div class="section-head"><h2>Top Group Matches</h2><a href="/recommendations">See all matches</a></div>
+<% if (groupRecs.length === 0) { %>
+  <p class="muted">No group matches yet. Add courses to your profile, or create the first group for your course.</p>
+<% } else { %>
+  <div class="grid">
+    <% groupRecs.forEach(g => { %><%- include('partials/group-card', { g, next: '/dashboard' }) %><% }) %>
+  </div>
+<% } %>
+
+<div class="section-head"><h2>Classmates You Might Study With</h2></div>
+<% if (classmateRecs.length === 0) { %>
+  <p class="muted">No classmate matches yet.</p>
+<% } else { %>
+  <div class="grid">
+    <% classmateRecs.forEach(c => { %>
+      <article class="card">
+        <h3><%= c.full_name %></h3>
+        <ul class="reasons"><% c.reasons.forEach(r => { %><li><%= r %></li><% }) %></ul>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

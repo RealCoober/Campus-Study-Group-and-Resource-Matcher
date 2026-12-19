@@ -1,0 +1,38 @@
+<%- include('partials/header', { title: 'Find Classmates' }) %>
+<h1>Find Classmates</h1>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+
+<form action="/classmates" method="GET" class="search" role="search">
+  <label for="q" class="sr-only">Search by name or course code</label>
+  <input id="q" name="q" value="<%= q %>" placeholder="Search by name or course code, e.g. CPAN 359">
+  <button type="submit">Search</button>
+</form>
+
+<% if (!q) { %>
+  <p class="muted">Type a classmate's name or a course code. For suggestions based on your profile, see <a href="/recommendations">Matches</a>.</p>
+<% } else if (people.length === 0) { %>
+  <p class="alert info">No classmates found for "<%= q %>".</p>
+<% } else { %>
+  <p class="muted"><%= people.length %> result(s) for "<%= q %>"</p>
+  <div class="grid">
+    <% people.forEach(p => { %>
+      <article class="card">
+        <h3><%= p.full_name %></h3>
+        <p><% (p.courses || '').split(', ').filter(Boolean).forEach(c => { %><span class="tag"><%= c %></span> <% }) %></p>
+        <% if (p.interests) { %><p class="small-text">Interests: <%= p.interests %></p><% } %>
+        <% if (ownedGroups.length) { %>
+          <form action="/groups/<%= ownedGroups[0].id %>/invite" method="POST" class="invite-form" onsubmit="this.action='/groups/' + this.groupId.value + '/invite'">
+            <input type="hidden" name="inviteeId" value="<%= p.id %>">
+            <input type="hidden" name="next" value="/classmates?q=<%= encodeURIComponent(q) %>">
+            <label for="g<%= p.id %>" class="sr-only">Group to invite to</label>
+            <select id="g<%= p.id %>" name="groupId">
+              <% ownedGroups.forEach(g => { %><option value="<%= g.id %>"><%= g.name %></option><% }) %>
+            </select>
+            <button type="submit" class="small">Invite</button>
+          </form>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

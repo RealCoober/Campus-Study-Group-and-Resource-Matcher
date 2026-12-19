@@ -67,4 +67,31 @@
     </form>
   </section>
 </div>
+
+<section class="card spaced">
+  <h2>Interests and Study Preferences</h2>
+  <form action="/profile/preferences" method="POST">
+    <label for="interests">Academic interests (comma-separated)</label>
+    <input id="interests" name="interests" value="<%= prefs.interests %>" placeholder="web development, databases, exam prep">
+    <div class="row">
+      <div>
+        <label for="studyMode">I prefer to study</label>
+        <select id="studyMode" name="studyMode">
+          <% [['either', 'Online or in person'], ['online', 'Online'], ['in-person', 'In person']].forEach(([v, t]) => { %>
+            <option value="<%= v %>" <%= prefs.study_mode === v ? 'selected' : '' %>><%= t %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label for="groupSize">Preferred group size</label>
+        <select id="groupSize" name="groupSize">
+          <% [['any', 'Any size'], ['small', 'Small (under 5)'], ['large', 'Large (5 or more)']].forEach(([v, t]) => { %>
+            <option value="<%= v %>" <%= prefs.group_size === v ? 'selected' : '' %>><%= t %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+    <button type="submit">Save preferences</button>
+  </form>
+</section>
 <%- include('partials/footer') %>

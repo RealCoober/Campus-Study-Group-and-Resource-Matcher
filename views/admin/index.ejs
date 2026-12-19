@@ -1,0 +1,13 @@
+<%- include('../partials/header', { title: 'Admin' }) %>
+<h1>Administrator</h1>
+<div class="grid">
+  <a class="card stat" href="/admin/users"><span class="num"><%= stats.students %></span><span>Student accounts</span></a>
+  <a class="card stat" href="/admin/users"><span class="num"><%= stats.inactive %></span><span>Deactivated accounts</span></a>
+  <a class="card stat" href="/groups"><span class="num"><%= stats.groups %></span><span>Study groups</span></a>
+  <a class="card stat" href="/admin/resources"><span class="num"><%= stats.resources %></span><span>Shared resources</span></a>
+</div>
+<div class="actions">
+  <a class="btn" href="/admin/users">Manage users</a>
+  <a class="btn secondary" href="/admin/resources">Review resources</a>
+</div>
+<%- include('../partials/footer') %>

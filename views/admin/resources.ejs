@@ -1,0 +1,14 @@
+<%- include('../partials/header', { title: 'Review Resources' }) %>
+<p><a href="/admin">← Admin home</a></p>
+<h1>Review Resources</h1>
+<p class="muted">Remove any file that is inappropriate or breaks academic rules.</p>
+<% if (resources.length === 0) { %>
+  <p class="alert info">No resources have been shared yet.</p>
+<% } else { %>
+  <section class="card">
+    <ul class="list">
+      <% resources.forEach(r => { %><%- include('../partials/resource-row', { r, next: '/admin/resources' }) %><% }) %>
+    </ul>
+  </section>
+<% } %>
+<%- include('../partials/footer') %>

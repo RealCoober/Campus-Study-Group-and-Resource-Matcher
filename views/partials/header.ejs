@@ -7,13 +7,19 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   <header class="topbar">
     <a href="/" class="brand">Campus Study Group Matcher</a>
-    <nav>
+    <nav aria-label="Main">
       <% if (currentUser) { %>
-        <a href="/home">Home</a>
-        <a href="/profile">My Profile</a>
-        <a href="/groups">Study Groups</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/recommendations">Matches</a>
+        <a href="/groups">Groups</a>
+        <a href="/resources">Resources</a>
+        <a href="/classmates">Classmates</a>
+        <a href="/profile">Profile</a>
+        <% if (currentUser.role === 'admin') { %><a href="/admin">Admin</a><% } %>
+        <% if (pendingInvites) { %><a href="/dashboard#invites" class="pill"><%= pendingInvites %> invite<%= pendingInvites > 1 ? 's' : '' %></a><% } %>
         <form action="/logout" method="POST" class="inline">
           <button type="submit" class="link-btn">Log out (<%= currentUser.full_name %>)</button>
         </form>
@@ -23,5 +29,5 @@
       <% } %>
     </nav>
   </header>
-  <main class="container">
+  <main class="container" id="main">
     <% if (flash) { %><div class="alert success" role="status"><%= flash %></div><% } %>

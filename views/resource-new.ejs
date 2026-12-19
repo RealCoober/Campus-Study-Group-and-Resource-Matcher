@@ -1,0 +1,40 @@
+<%- include('partials/header', { title: 'Upload Resource' }) %>
+<section class="card narrow">
+  <h1>Upload a Resource</h1>
+  <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+  <form action="/resources" method="POST" enctype="multipart/form-data">
+    <label for="file">File (<%= allowed.join(', ') %>; max <%= maxMb %> MB)</label>
+    <input id="file" name="file" type="file" accept="<%= allowed.join(',') %>" required>
+
+    <label for="title">Title</label>
+    <input id="title" name="title" value="<%= values.title || '' %>" placeholder="Week 10 lecture notes" required>
+
+    <label for="description">Description (optional)</label>
+    <textarea id="description" name="description" rows="2"><%= values.description || '' %></textarea>
+
+    <label for="groupId">Share with a study group (optional)</label>
+    <select id="groupId" name="groupId">
+      <option value="">Everyone (course resource)</option>
+      <% groups.forEach(g => { %><option value="<%= g.id %>" data-code="<%= g.course_code %>" <%= String(values.groupId) === String(g.id) ? 'selected' : '' %>><%= g.name %> (<%= g.course_code %>)</option><% }) %>
+    </select>
+
+    <label for="courseCode">Course code</label>
+    <input id="courseCode" name="courseCode" list="myCourses" value="<%= values.courseCode || '' %>" placeholder="CPAN 359">
+    <datalist id="myCourses">
+      <% courses.forEach(c => { %><option value="<%= c.course_code %>"><%= c.course_name %></option><% }) %>
+    </datalist>
+
+    <button type="submit">Upload</button>
+  </form>
+</section>
+<script>
+  // Fill the course code from the chosen group so students don't retype it
+  const groupSelect = document.getElementById('groupId');
+  const fillCourse = () => {
+    const code = groupSelect.selectedOptions[0].dataset.code;
+    if (code) document.getElementById('courseCode').value = code;
+  };
+  groupSelect.addEventListener('change', fillCourse);
+  fillCourse();
+</script>
+<%- include('partials/footer') %>
